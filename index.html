@@ -2,15 +2,437 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Cat Clicker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .category-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 12px 24px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .category-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .image-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cat-image {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .cat-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cat-image.main {
+            z-index: 100;
+            transform: scale(1) translateX(0);
+            opacity: 1;
+        }
+
+        .cat-image.left {
+            z-index: 90;
+            transform: scale(0.85) translateX(-180px);
+            opacity: 0.8;
+        }
+
+        .cat-image.left-far {
+            z-index: 80;
+            transform: scale(0.75) translateX(-300px);
+            opacity: 0.5;
+        }
+
+        .cat-image.right {
+            z-index: 90;
+            transform: scale(0.85) translateX(180px);
+            opacity: 0.8;
+        }
+
+        .cat-image.right-far {
+            z-index: 80;
+            transform: scale(0.75) translateX(300px);
+            opacity: 0.5;
+        }
+
+        .cat-image.hidden {
+            z-index: 1;
+            transform: scale(0.6);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cat-image:hover:not(.main) {
+            transform: scale(0.9) translateX(calc(var(--translate-x, 0px) * 0.9));
+            opacity: 0.95;
+            z-index: 95;
+        }
+
+        .cat-name-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 20px 15px 15px;
+            font-size: 18px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .cat-image.main .cat-name-overlay {
+            opacity: 1;
+        }
+
+        .description-container {
+            padding: 20px 40px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        .cat-description {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .cat-description h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .click-counter {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .nav-arrows {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .nav-arrow {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            color: #667eea;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-arrow:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .nav-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: #667eea;
+            transform: scale(1.2);
+        }
+
+        .indicator:hover {
+            background: #667eea;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .category-buttons {
+                gap: 8px;
+                padding: 15px 10px;
+            }
+
+            .category-btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+
+            .gallery-container {
+                height: 300px;
+            }
+
+            .cat-image {
+                width: 200px;
+                height: 200px;
+            }
+
+            .cat-image.left {
+                transform: scale(0.8) translateX(-120px);
+            }
+
+            .cat-image.left-far {
+                transform: scale(0.7) translateX(-200px);
+            }
+
+            .cat-image.right {
+                transform: scale(0.8) translateX(120px);
+            }
+
+            .cat-image.right-far {
+                transform: scale(0.7) translateX(200px);
+            }
+
+            .description-container {
+                padding: 15px 20px;
+            }
+
+            .cat-description h3 {
+                font-size: 18px;
+            }
+
+            .cat-description {
+                font-size: 14px;
+            }
+
+            .nav-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 15px;
+            }
+
+            .category-buttons {
+                gap: 5px;
+                padding: 10px;
+            }
+
+            .category-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+            .gallery-container {
+                height: 250px;
+                padding: 10px;
+            }
+
+            .cat-image {
+                width: 160px;
+                height: 160px;
+            }
+
+            .cat-image.left {
+                transform: scale(0.75) translateX(-90px);
+            }
+
+            .cat-image.left-far {
+                transform: scale(0.65) translateX(-150px);
+            }
+
+            .cat-image.right {
+                transform: scale(0.75) translateX(90px);
+            }
+
+            .cat-image.right-far {
+                transform: scale(0.65) translateX(150px);
+            }
+
+            .cat-name-overlay {
+                padding: 15px 10px 10px;
+                font-size: 14px;
+            }
+
+            .description-container {
+                padding: 10px 15px;
+            }
+
+            .cat-description h3 {
+                font-size: 16px;
+            }
+
+            .cat-description {
+                font-size: 13px;
+            }
+
+            .click-counter {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+
+            .nav-arrows {
+                padding: 0 10px;
+            }
+
+            .nav-arrow {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+
+            .indicators {
+                padding: 10px;
+            }
+
+            .indicator {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <ul id="cat-list"></ul>
-    <div id="cat">
-        <h2 id="cat-name"></h2>
-        <div id="cat-count"></div>
-        <img id="cat-img" src="" alt="cute cat">
+    <div class="container">
+        <div class="category-buttons" id="category-buttons">
+            <!-- Buttons will be generated by JS -->
+        </div>
+
+        <div class="gallery-container" id="gallery-container">
+            <div class="image-stack" id="image-stack">
+                <!-- Images will be generated by JS -->
+            </div>
+            <div class="nav-arrows">
+                <button class="nav-arrow" id="prev-btn">‹</button>
+                <button class="nav-arrow" id="next-btn">›</button>
+            </div>
+        </div>
+
+        <div class="indicators" id="indicators">
+            <!-- Indicators will be generated by JS -->
+        </div>
+
+        <div class="description-container">
+            <div class="cat-description" id="cat-description">
+                <!-- Description will be generated by JS -->
+            </div>
+        </div>
     </div>
+
     <script src="js/app.js"></script>
 </body>
 </html>
