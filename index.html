@@ -140,10 +140,28 @@
             pointer-events: none;
         }
 
-        .cat-image:hover:not(.main) {
-            transform: scale(0.9) translateX(calc(var(--translate-x, 0px) * 0.9));
+        .cat-image.left:hover {
+            transform: scale(0.92) translateX(-160px);
             opacity: 0.95;
-            z-index: 95;
+            z-index: 98;
+        }
+
+        .cat-image.right:hover {
+            transform: scale(0.92) translateX(160px);
+            opacity: 0.95;
+            z-index: 98;
+        }
+
+        .cat-image.left-far:hover {
+            transform: scale(0.82) translateX(-280px);
+            opacity: 0.7;
+            z-index: 88;
+        }
+
+        .cat-image.right-far:hover {
+            transform: scale(0.82) translateX(280px);
+            opacity: 0.7;
+            z-index: 88;
         }
 
         .cat-name-overlay {
@@ -298,6 +316,30 @@
                 transform: scale(0.7) translateX(200px);
             }
 
+            .cat-image.left:hover {
+                transform: scale(0.85) translateX(-100px);
+                opacity: 0.95;
+                z-index: 98;
+            }
+
+            .cat-image.right:hover {
+                transform: scale(0.85) translateX(100px);
+                opacity: 0.95;
+                z-index: 98;
+            }
+
+            .cat-image.left-far:hover {
+                transform: scale(0.75) translateX(-180px);
+                opacity: 0.7;
+                z-index: 88;
+            }
+
+            .cat-image.right-far:hover {
+                transform: scale(0.75) translateX(180px);
+                opacity: 0.7;
+                z-index: 88;
+            }
+
             .description-container {
                 padding: 15px 20px;
             }
@@ -361,6 +403,30 @@
 
             .cat-image.right-far {
                 transform: scale(0.65) translateX(150px);
+            }
+
+            .cat-image.left:hover {
+                transform: scale(0.8) translateX(-75px);
+                opacity: 0.95;
+                z-index: 98;
+            }
+
+            .cat-image.right:hover {
+                transform: scale(0.8) translateX(75px);
+                opacity: 0.95;
+                z-index: 98;
+            }
+
+            .cat-image.left-far:hover {
+                transform: scale(0.7) translateX(-135px);
+                opacity: 0.7;
+                z-index: 88;
+            }
+
+            .cat-image.right-far:hover {
+                transform: scale(0.7) translateX(135px);
+                opacity: 0.7;
+                z-index: 88;
             }
 
             .cat-name-overlay {

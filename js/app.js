@@ -140,9 +140,50 @@ var galleryView = {
         this.galleryContainer = document.getElementById('gallery-container');
         this.isAnimating = false;
         this.lastWheelTime = 0;
+        this.imageElements = [];
         
+        this.createElements();
         this.render();
         this.bindEvents();
+    },
+
+    createElements: function() {
+        var cats = octopus.getCats();
+        var self = this;
+        
+        this.container.innerHTML = '';
+        this.imageElements = [];
+        
+        cats.forEach(function(cat, index) {
+            var imageDiv = document.createElement('div');
+            imageDiv.className = 'cat-image';
+            imageDiv.dataset.index = index;
+            
+            var img = document.createElement('img');
+            img.src = cat.imgSrc;
+            img.alt = cat.name;
+            
+            var overlay = document.createElement('div');
+            overlay.className = 'cat-name-overlay';
+            overlay.textContent = cat.name;
+            
+            imageDiv.appendChild(img);
+            imageDiv.appendChild(overlay);
+            
+            imageDiv.addEventListener('click', function(e) {
+                var clickedIndex = parseInt(this.dataset.index);
+                var currentIndex = octopus.getCurrentCatIndex();
+                
+                if (clickedIndex === currentIndex) {
+                    octopus.incrementCounter(clickedIndex);
+                } else {
+                    octopus.setCurrentCat(clickedIndex);
+                }
+            });
+            
+            self.container.appendChild(imageDiv);
+            self.imageElements.push(imageDiv);
+        });
     },
 
     bindEvents: function() {
@@ -152,7 +193,7 @@ var galleryView = {
             e.preventDefault();
             
             var now = Date.now();
-            if (now - self.lastWheelTime < 400) return;
+            if (now - self.lastWheelTime < 500) return;
             self.lastWheelTime = now;
             
             if (e.deltaY > 0 || e.deltaX > 0) {
@@ -189,7 +230,6 @@ var galleryView = {
         
         if (diff === 0) return 'main';
         
-        var absDiff = Math.abs(diff);
         var normalizedDiff;
         
         if (diff > 0) {
@@ -202,6 +242,8 @@ var galleryView = {
         if (normalizedDiff === 1) return 'right';
         if (normalizedDiff === -2) return 'left-far';
         if (normalizedDiff === 2) return 'right-far';
+        if (normalizedDiff === -3) return 'hidden';
+        if (normalizedDiff === 3) return 'hidden';
         
         return 'hidden';
     },
@@ -209,37 +251,12 @@ var galleryView = {
     render: function() {
         var cats = octopus.getCats();
         var currentIndex = octopus.getCurrentCatIndex();
+        var self = this;
         
-        this.container.innerHTML = '';
-        
-        cats.forEach(function(cat, index) {
-            var position = this.getImagePosition(index, currentIndex, cats.length);
-            
-            var imageDiv = document.createElement('div');
-            imageDiv.className = 'cat-image ' + position;
-            imageDiv.dataset.index = index;
-            
-            var img = document.createElement('img');
-            img.src = cat.imgSrc;
-            img.alt = cat.name;
-            
-            var overlay = document.createElement('div');
-            overlay.className = 'cat-name-overlay';
-            overlay.textContent = cat.name;
-            
-            imageDiv.appendChild(img);
-            imageDiv.appendChild(overlay);
-            
-            imageDiv.addEventListener('click', function(e) {
-                if (index === currentIndex) {
-                    octopus.incrementCounter(index);
-                } else {
-                    octopus.setCurrentCat(index);
-                }
-            });
-            
-            this.container.appendChild(imageDiv);
-        }.bind(this));
+        this.imageElements.forEach(function(element, index) {
+            var position = self.getImagePosition(index, currentIndex, cats.length);
+            element.className = 'cat-image ' + position;
+        });
     }
 };
 
